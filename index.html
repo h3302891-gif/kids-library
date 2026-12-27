@@ -1179,7 +1179,7 @@ function open(bk){
   if (N > 1) hydratePage(1);
 
   layout();
-  requestAnimationFrame(function(){ layout(); pump(); });
+  requestAnimationFrame(layout);
 
   try { history.pushState({ book: bk.id }, ''); } catch (err) {}
   setTimeout(function(){ if (isOpen && !hinted) hint.classList.add('on'); }, 900);
@@ -1257,6 +1257,9 @@ function makeCard(b, i){
     '<div class="card-meta"><h3></h3><p></p></div>';
 
   var img = el.querySelector('img');
+  img.decoding = 'async';
+  img.loading = (i < 4) ? 'eager' : 'lazy';
+  img.fetchPriority = (i < 2) ? 'high' : 'auto';
   img.src = b.cover || '';
   img.alt = 'غلاف ' + (b.title || '');
 
