@@ -1380,5 +1380,181 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(movePill);
 render();
 })();
 </script>
+<style>
+.fb-scroll{ position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:12px 12px 0; }
+.fb-scroll .pg{ position:relative; width:100%; max-width:620px; margin:0 auto 12px;
+  background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 6px 18px rgba(74,44,0,.16); }
+.fb-scroll .pg > .page{ position:absolute; top:0; left:0; transform-origin:top left;
+  box-shadow:none; border-radius:0; }
+.fb-scroll .pg:last-child{ margin-bottom:20px; }
+</style>
+<script>
+/* ================= scroll reader ================= */
+(function(){
+'use strict';
+var ARD=['٠','١','٢','٣','٤','٥','٦','٧','٨','٩'];
+function ar(n){ return String(n).replace(/\d/g, function(d){ return ARD[+d]; }); }
+
+var reader=document.getElementById('reader');
+var stage=document.getElementById('fb-stage');
+var titleEl=document.getElementById('fb-title');
+var subEl=document.getElementById('fb-sub');
+var noteEl=document.getElementById('fb-note');
+var noteT=document.getElementById('fb-note-t');
+var countEl=document.getElementById('fb-count');
+var sheet=document.getElementById('fb-sheet');
+var grid=document.getElementById('fb-grid');
+
+function fresh(id){
+  var el=document.getElementById(id), c=el.cloneNode(true);
+  el.parentNode.replaceChild(c, el); return c;
+}
+var prevBtn=fresh('fb-prev'), nextBtn=fresh('fb-next'),
+    jumpBtn=fresh('fb-jump-btn'), backBtn=fresh('fb-back'), sheetX=fresh('fb-sheet-x');
+
+var scrollEl=document.createElement('div');
+scrollEl.className='fb-scroll';
+stage.innerHTML='';
+stage.appendChild(scrollEl);
+
+var pgEls=[], cur=0, isOpen=false, savedScroll=0, rafId=0, book=null;
+
+function build(bk){
+  scrollEl.innerHTML=''; pgEls=[];
+  (bk.pages||[]).forEach(function(p,i){
+    var wrap=document.createElement('div');
+    wrap.className='pg';
+    var tmp=document.createElement('div');
+    tmp.innerHTML=p.html||'';
+    var page=tmp.firstElementChild;
+    if(!page) return;
+    var imgs=page.querySelectorAll('img[data-src]');
+    Array.prototype.forEach.call(imgs, function(im){
+      im.loading='lazy'; im.decoding='async';
+      im.src=im.getAttribute('data-src'); im.removeAttribute('data-src');
+      im.classList.add('in');
+    });
+    wrap.appendChild(page);
+    wrap.setAttribute('data-p', i);
+    scrollEl.appendChild(wrap);
+    pgEls.push(wrap);
+  });
+}
+
+function layout(){
+  var w=scrollEl.clientWidth-24;
+  if(w<=0) return;
+  for(var i=0;i<pgEls.length;i++){
+    var pg=pgEls[i], page=pg.firstElementChild;
+    if(!page) continue;
+    var nat=page.offsetWidth||1;
+    var s=Math.min(1, w/nat);
+    page.style.transform='scale('+s+')';
+    pg.style.height=Math.round((page.offsetHeight||1)*s)+'px';
+  }
+}
+
+function setCount(i){
+  countEl.innerHTML='<b>'+ar(i+1)+'</b> من '+ar(pgEls.length);
+  prevBtn.disabled = i<=0;
+  nextBtn.disabled = i>=pgEls.length-1;
+}
+
+function currentIndex(){
+  var top=scrollEl.scrollTop, best=0, bestD=Infinity;
+  for(var i=0;i<pgEls.length;i++){
+    var d=Math.abs(pgEls[i].offsetTop-top-6);
+    if(d<bestD){ bestD=d; best=i; }
+  }
+  return best;
+}
+
+function onScroll(){
+  if(rafId) return;
+  rafId=requestAnimationFrame(function(){
+    rafId=0;
+    var i=currentIndex();
+    if(i!==cur){ cur=i; setCount(i); }
+  });
+}
+
+function goTo(i, smooth){
+  if(!pgEls.length) return;
+  i=Math.max(0, Math.min(pgEls.length-1, i));
+  scrollEl.scrollTo({ top: Math.max(0, pgEls[i].offsetTop-6), behavior: smooth===false?'auto':'smooth' });
+  cur=i; setCount(i);
+}
+
+function fillGrid(bk){
+  grid.innerHTML='';
+  (bk.pages||[]).forEach(function(p,i){
+    var b=document.createElement('button');
+    b.type='button'; b.className='fb-item';
+    b.innerHTML='<span class="fb-item-n">'+ar(i+1)+'</span><span class="fb-item-t"></span>';
+    b.querySelector('.fb-item-t').textContent=p.title||'';
+    b.addEventListener('click', function(){ closeSheet(); goTo(i); });
+    grid.appendChild(b);
+  });
+}
+function openSheet(){
+  sheet.classList.add('on');
+  var curEl=grid.children[cur];
+  if(curEl) curEl.scrollIntoView({block:'nearest'});
+  Array.prototype.forEach.call(grid.children, function(el,k){
+    el.setAttribute('aria-current', k===cur ? 'true':'false');
+  });
+}
+function closeSheet(){ sheet.classList.remove('on'); }
+
+function open(bk){
+  book=bk;
+  titleEl.textContent=bk.title||'';
+  subEl.textContent=bk.subtitle||'';
+  if(bk.sampleNote){ noteT.textContent=bk.sampleNote; noteEl.classList.add('on'); }
+  else noteEl.classList.remove('on');
+  jumpBtn.style.display=(bk.pages||[]).length>4?'':'none';
+
+  build(bk);
+  fillGrid(bk);
+  savedScroll=window.scrollY||window.pageYOffset||0;
+  isOpen=true;
+  reader.classList.add('on');
+  reader.setAttribute('aria-hidden','false');
+  document.documentElement.classList.add('reader-open');
+  layout();
+  scrollEl.scrollTop=0; cur=0; setCount(0);
+  requestAnimationFrame(function(){ layout(); scrollEl.scrollTop=0; });
+  try{ history.pushState({book:bk.id},''); }catch(err){}
+}
+
+function close(fromPop){
+  if(!isOpen) return;
+  isOpen=false; book=null;
+  closeSheet();
+  reader.classList.remove('on');
+  reader.setAttribute('aria-hidden','true');
+  document.documentElement.classList.remove('reader-open');
+  requestAnimationFrame(function(){ window.scrollTo(0, savedScroll); });
+  if(!fromPop && history.state && history.state.book){
+    try{ history.back(); }catch(err){}
+  }
+}
+
+scrollEl.addEventListener('scroll', onScroll, {passive:true});
+window.addEventListener('resize', function(){ if(isOpen){ layout(); } });
+window.addEventListener('popstate', function(){ if(isOpen) close(true); });
+
+backBtn.addEventListener('click', function(){ close(false); });
+prevBtn.addEventListener('click', function(){ goTo(cur-1); });
+nextBtn.addEventListener('click', function(){ goTo(cur+1); });
+jumpBtn.addEventListener('click', openSheet);
+sheetX.addEventListener('click', closeSheet);
+sheet.addEventListener('click', function(e){ if(e.target===sheet) closeSheet(); });
+
+window.LibraryReader={ open: open, close: close };
+})();
+</script>
+
 </body>
 </html>
