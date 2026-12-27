@@ -1420,6 +1420,20 @@ stage.appendChild(scrollEl);
 
 var pgEls=[], cur=0, isOpen=false, savedScroll=0, rafId=0, book=null;
 
+function hydrate(im){
+  var src=im.getAttribute('data-src');
+  if(!src) return;
+  im.src=src; im.removeAttribute('data-src'); im.classList.add('in');
+}
+var io=null;
+if(window.IntersectionObserver){
+  io=new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ io.unobserve(en.target); hydrate(en.target); }
+    });
+  }, { root: scrollEl, rootMargin: '700px 0px', threshold: 0 });
+}
+
 function build(bk){
   scrollEl.innerHTML=''; pgEls=[];
   (bk.pages||[]).forEach(function(p,i){
@@ -1432,8 +1446,7 @@ function build(bk){
     var imgs=page.querySelectorAll('img[data-src]');
     Array.prototype.forEach.call(imgs, function(im){
       im.loading='lazy'; im.decoding='async';
-      im.src=im.getAttribute('data-src'); im.removeAttribute('data-src');
-      im.classList.add('in');
+      if(io){ io.observe(im); } else { hydrate(im); }
     });
     wrap.appendChild(page);
     wrap.setAttribute('data-p', i);
