@@ -344,6 +344,11 @@ html.reader-open, html.reader-open body { overflow: hidden; height: 100%; }
   vertical-align: -1mm;
 }
 
+/* full-page scans: the image is the page */
+.page.scan{ padding: 0; background: #fff; gap: 0; }
+.page.scan img{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+
 /* ================= reader (flipbook) ================= */
 .reader{
   position: fixed; inset: 0; z-index: 500;
@@ -757,7 +762,7 @@ var printHost= document.getElementById('fb-print');
 var tpls = [], N = 0;
 var mode = null, leaves = [], state = 0, PW = 0, PH = 0, K = 1;
 var busy = false, busyT = 0, hinted = false, isOpen = false;
-var pageNodes = {}, loaded = {}, pumpT = 0;
+var pageNodes = {}, loaded = {}, pumpT = 0, savedScroll = 0;
 
 var DUR  = { narrow: 520, wide: 720 };
 var EASE = {
@@ -787,13 +792,19 @@ function hydratePage(i){
   nodes.forEach(hydrateNode);
   loaded[i] = true;
 }
+function hydrateAround(st){
+  if (!N) return;
+  var from = (mode === 'narrow') ? st - 1 : 2 * st - 1;
+  var to   = (mode === 'narrow') ? st + 2 : 2 * st + 3;
+  for (var p = from; p <= to; p++){ if (p >= 0 && p < N) hydratePage(p); }
+}
 function pump(){
   clearTimeout(pumpT);
   var nextIdx = -1;
   for (var i = 0; i < N; i++){ if (!loaded[i]){ nextIdx = i; break; } }
   if (nextIdx < 0) return;
   hydratePage(nextIdx);
-  pumpT = setTimeout(pump, 200);
+  pumpT = setTimeout(pump, 110);
 }
 
 /* ---------- build leaves ---------- */
@@ -846,6 +857,7 @@ function build(){
 }
 
 function paint(animateLeaf){
+  hydrateAround(state);
   var count = leaves.length;
   for (var i = 0; i < count; i++){
     var L = leaves[i];
@@ -1156,6 +1168,7 @@ function open(bk){
   hint.classList.remove('on');
   closeSheet();
 
+  savedScroll = window.scrollY || window.pageYOffset || 0;
   isOpen = true;
   readerEl.classList.add('on');
   readerEl.setAttribute('aria-hidden', 'false');
@@ -1182,6 +1195,7 @@ function close(fromPop){
   document.documentElement.classList.remove('reader-open');
   closeSheet();
   hint.classList.remove('on');
+  requestAnimationFrame(function(){ window.scrollTo(0, savedScroll); });
   if (!fromPop && history.state && history.state.book){
     try { history.back(); } catch (err) {}
   }
