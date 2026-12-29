@@ -949,7 +949,7 @@ window.LIBRARY = {
     {
       id: 'me1',
       level: 'l1',
-      title: 'Mathematics',
+      title: 'Maths',
       subtitle: 'المستوى الأول',
       cover: 'me1-cover.webp',
       pages: [
