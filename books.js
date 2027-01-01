@@ -1032,7 +1032,7 @@ window.LIBRARY = {
 ,
     {
       id: 'col',
-      level: 'prep',
+      level: 'shared',
       title: 'ألواني الجميلة',
       subtitle: 'كراسة تلوين',
       cover: 'col-cover.webp',
