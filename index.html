@@ -152,6 +152,28 @@ html.reader-open, html.reader-open body { overflow: hidden; height: 100%; }
 .card:hover{ transform: translateY(-2px); box-shadow: 0 8px 20px rgba(74,44,0,.14); border-color: rgba(181,80,47,.22); }
 .card:active{ transform: translateY(0) scale(.985); box-shadow: var(--shadow); }
 .card:focus-visible{ outline: 2px solid var(--gold); outline-offset: 3px; }
+.card-open{
+  display: block; width: 100%;
+  text-align: right; font: inherit; color: inherit;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.card-open:focus-visible{ outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 12px; }
+.card-acts{ display: flex; gap: 6px; margin: 7px 0 2px; }
+.card-acts .act{
+  flex: 1 1 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 12px; font-weight: 700; text-decoration: none;
+  border-radius: 10px; padding: 7px 6px; min-height: 32px;
+  border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.card-acts .act-read{ background: var(--terra); border-color: transparent; color: #fff; }
+.card-acts .act:hover{ box-shadow: 0 2px 8px rgba(74,44,0,.13); }
+.card-acts .act:active{ transform: translateY(1px); }
+.card-acts .act:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
+.fb-btn-dl{ text-decoration: none; }
 .level-pane.on .card{ animation: cardIn .34s both; animation-delay: calc(var(--i, 0) * 45ms); }
 @keyframes cardIn{
   from{ opacity: 0; transform: translateY(10px); }
@@ -683,6 +705,10 @@ html.reader-open, html.reader-open body { overflow: hidden; height: 100%; }
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
           <span class="fb-btn-label">فهرس الصفحات</span>
         </button>
+        <a class="fb-btn fb-btn-dl" id="fb-dl" href="#" download aria-label="تحميل الكتاب">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>
+          <span class="fb-btn-label">تحميل</span>
+        </a>
       </div>
     </div>
 
@@ -1156,6 +1182,8 @@ function open(bk){
 
   titleEl.textContent = bk.title || '';
   subEl.textContent = bk.subtitle || '';
+  var dlBtn=document.getElementById('fb-dl');
+  if(dlBtn){ dlBtn.href=(bk.id||'')+'.pdf'; dlBtn.setAttribute('download',(bk.title||bk.id||'book')+(bk.subtitle?' - '+bk.subtitle:'')+'.pdf'); }
   noteT.textContent = bk.sampleNote || '';
   noteEl.classList.toggle('on', !!bk.sampleNote);
   jumpBtn.style.display = N > 4 ? '' : 'none';
@@ -1248,13 +1276,18 @@ function pagesWord(n){
 }
 
 function makeCard(b, i){
-  var el = document.createElement('button');
-  el.type = 'button';
+  var el = document.createElement('div');
   el.className = 'card';
   el.style.setProperty('--i', i);
   el.innerHTML =
-    '<div class="card-art"><img alt=""><span class="badge"></span></div>' +
-    '<div class="card-meta"><h3></h3><p></p></div>';
+    '<button type="button" class="card-open">' +
+      '<div class="card-art"><img alt=""><span class="badge"></span></div>' +
+      '<div class="card-meta"><h3></h3><p></p></div>' +
+    '</button>' +
+    '<div class="card-acts">' +
+      '<button type="button" class="act act-read">قراءة</button>' +
+      '<a class="act act-dl" href="#" download>تحميل</a>' +
+    '</div>';
 
   var img = el.querySelector('img');
   img.decoding = 'async';
@@ -1284,9 +1317,16 @@ function makeCard(b, i){
     p.appendChild(s);
   });
 
-  el.addEventListener('click', function(){
+  var dl = el.querySelector('.act-dl');
+  dl.href = (b.id || '') + '.pdf';
+  dl.setAttribute('download', (b.title || b.id || 'book') + (b.subtitle ? ' - ' + b.subtitle : '') + '.pdf');
+
+  function openBook(e){
+    if (e) e.preventDefault();
     if (window.LibraryReader) window.LibraryReader.open(b);
-  });
+  }
+  el.querySelector('.card-open').addEventListener('click', openBook);
+  el.querySelector('.act-read').addEventListener('click', openBook);
   return el;
 }
 
@@ -1524,6 +1564,8 @@ function open(bk){
   book=bk;
   titleEl.textContent=bk.title||'';
   subEl.textContent=bk.subtitle||'';
+  var dlBtn=document.getElementById('fb-dl');
+  if(dlBtn){ dlBtn.href=(bk.id||'')+'.pdf'; dlBtn.setAttribute('download',(bk.title||bk.id||'book')+(bk.subtitle?' - '+bk.subtitle:'')+'.pdf'); }
   if(bk.sampleNote){ noteT.textContent=bk.sampleNote; noteEl.classList.add('on'); }
   else noteEl.classList.remove('on');
   jumpBtn.style.display=(bk.pages||[]).length>4?'':'none';
