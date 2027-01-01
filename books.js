@@ -30,9 +30,9 @@ window.LIBRARY = {
   books: [
     {
       id: 'isl',
-      level: 'prep',
+      level: ['prep', 'l1', 'l2'],
       title: 'التربية الإسلامية',
-      subtitle: 'كتاب أنشطة',
+      subtitle: 'للأولاد والبنات',
       cover: 'isl-cover.webp',
       pages: [
         { title: 'الغلاف',
