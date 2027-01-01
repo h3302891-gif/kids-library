@@ -1292,10 +1292,14 @@ function levelsOf(b){
   if (Object.prototype.toString.call(lv) === '[object Array]') return lv.slice();
   return lv ? [lv] : [];
 }
+function isShared(b){
+  var ls = levelsOf(b);
+  return ls.length > 1 || ls.indexOf(SHARED_ID) >= 0;
+}
 function booksOf(id){
   return LIB.books.filter(function(b){
     var ls = levelsOf(b);
-    if (id === SHARED_ID) return ls.length > 1;
+    if (id === SHARED_ID) return isShared(b);
     return ls.length === 1 && ls[0] === id;
   });
 }
@@ -1328,7 +1332,7 @@ function makeCard(b, i){
 
   var badge = el.querySelector('.badge');
   if (b.sample) badge.textContent = 'عيّنة';
-  else if (levelsOf(b).length > 1) badge.textContent = 'مشترك';
+  else if (isShared(b)) badge.textContent = 'مشترك';
   else badge.remove();
 
   el.querySelector('h3').textContent = b.title || '';
