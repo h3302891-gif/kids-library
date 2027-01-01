@@ -1296,7 +1296,7 @@ function booksOf(id){
   return LIB.books.filter(function(b){
     var ls = levelsOf(b);
     if (id === SHARED_ID) return ls.length > 1;
-    return ls.indexOf(id) !== -1;
+    return ls.length === 1 && ls[0] === id;
   });
 }
 function pagesWord(n){
