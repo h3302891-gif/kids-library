@@ -174,6 +174,10 @@ html.reader-open, html.reader-open body { overflow: hidden; height: 100%; }
 .card-acts .act:active{ transform: translateY(1px); }
 .card-acts .act:focus-visible{ outline: 2px solid var(--gold); outline-offset: 2px; }
 .fb-btn-dl{ text-decoration: none; }
+.pg-head{ display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 2px 2px 12px; }
+.pg-head h2{ font-size: 17px; font-weight: 700; color: var(--ink); }
+.pg-head .pg-sub{ font-size: 12px; color: var(--ink2); }
+@media (max-width: 430px){ .pg-head h2{ font-size: 16px; } }
 .level-pane.on .card{ animation: cardIn .34s both; animation-delay: calc(var(--i, 0) * 45ms); }
 @keyframes cardIn{
   from{ opacity: 0; transform: translateY(10px); }
@@ -1266,8 +1270,24 @@ var EMPTY_SVG =
     '<path d="M49.5 6.5l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#e0a33a"/>' +
   '</svg>';
 
+var SHARED_ID = 'shared';
+var SHARED_LV = { id: SHARED_ID, name: 'الكتب المشتركة' };
+(function ensureShared(){
+  for (var i = 0; i < LIB.levels.length; i++) if (LIB.levels[i].id === SHARED_ID) return;
+  LIB.levels.push(SHARED_LV);
+})();
+
+function levelsOf(b){
+  var lv = b && b.level;
+  if (Object.prototype.toString.call(lv) === '[object Array]') return lv.slice();
+  return lv ? [lv] : [];
+}
 function booksOf(id){
-  return LIB.books.filter(function(b){ return b.level === id; });
+  return LIB.books.filter(function(b){
+    var ls = levelsOf(b);
+    if (id === SHARED_ID) return ls.length > 1;
+    return ls.indexOf(id) !== -1;
+  });
 }
 function pagesWord(n){
   if (n === 1) return 'صفحة واحدة';
@@ -1298,6 +1318,7 @@ function makeCard(b, i){
 
   var badge = el.querySelector('.badge');
   if (b.sample) badge.textContent = 'عيّنة';
+  else if (levelsOf(b).length > 1) badge.textContent = 'مشترك';
   else badge.remove();
 
   el.querySelector('h3').textContent = b.title || '';
@@ -1330,7 +1351,7 @@ function makeCard(b, i){
   return el;
 }
 
-function select(id){
+function select(id, nav){
   if (!id) return;
   current = id;
   Array.prototype.forEach.call(navEl.querySelectorAll('.lv'), function(b){
@@ -1343,6 +1364,23 @@ function select(id){
     pane.classList.toggle('on', pane.getAttribute('data-level') === id);
   });
   movePill();
+  var lv = null;
+  LIB.levels.forEach(function(l){ if (l.id === id) lv = l; });
+  document.title = lv ? 'مكتبتي - ' + lv.name : 'مكتبتي';
+  if (nav === 'push' || nav === 'replace'){
+    try{
+      var url = '?level=' + encodeURIComponent(id);
+      if (nav === 'push') history.pushState({level: id}, '', url);
+      else history.replaceState({level: id}, '', url);
+    }catch(err){}
+  }
+}
+
+function levelFromUrl(){
+  var m = /[?&]level=([^&]+)/.exec(location.search);
+  var id = m ? decodeURIComponent(m[1]) : null;
+  for (var i = 0; i < LIB.levels.length; i++) if (LIB.levels[i].id === id) return id;
+  return LIB.levels.length ? LIB.levels[0].id : null;
 }
 
 function movePill(){
@@ -1368,7 +1406,7 @@ function render(){
     btn.innerHTML = '<span class="lv-t"></span><span class="lv-n"></span>';
     btn.querySelector('.lv-t').textContent = lv.name;
     btn.querySelector('.lv-n').textContent = ar(list.length);
-    btn.addEventListener('click', function(){ select(lv.id); });
+    btn.addEventListener('click', function(){ select(lv.id, 'push'); });
     navEl.appendChild(btn);
 
     var pane = document.createElement('section');
@@ -1377,14 +1415,28 @@ function render(){
     pane.setAttribute('role', 'tabpanel');
     pane.setAttribute('aria-label', lv.name);
 
+    var head = document.createElement('div');
+    head.className = 'pg-head';
+    head.innerHTML = '<h2></h2><span class="pg-sub"></span>';
+    head.querySelector('h2').textContent = lv.name;
+    head.querySelector('.pg-sub').textContent = list.length
+      ? ar(list.length) + (list.length === 1 ? ' كتاب' : ' كتب')
+      : 'لسه فاضي';
+    pane.appendChild(head);
+
     if (!list.length){
       var empty = document.createElement('div');
       empty.className = 'empty';
       empty.innerHTML = EMPTY_SVG;
       var h = document.createElement('h3');
-      h.textContent = 'لسه مفيش كتب في ' + lv.name;
       var pp = document.createElement('p');
-      pp.textContent = 'أول ما يوصل كتاب للمستوى ده، هيتحط هنا على طول.';
+      if (lv.id === SHARED_ID){
+        h.textContent = 'لسه مفيش كتب مشتركة';
+        pp.textContent = 'أي كتاب يتحط في أكتر من مستوى، هيتجمع هنا لوحده.';
+      } else {
+        h.textContent = 'لسه مفيش كتب في ' + lv.name;
+        pp.textContent = 'أول ما يوصل كتاب للمستوى ده، هيتحط هنا على طول.';
+      }
       empty.appendChild(h); empty.appendChild(pp);
       pane.appendChild(empty);
     } else {
@@ -1396,9 +1448,14 @@ function render(){
     shelves.appendChild(pane);
   });
 
-  select(LIB.levels.length ? LIB.levels[0].id : null);
+  select(levelFromUrl(), 'replace');
   requestAnimationFrame(movePill);
 }
+
+window.addEventListener('popstate', function(){
+  var id = levelFromUrl();
+  if (id && id !== current) select(id);
+});
 
 navEl.addEventListener('keydown', function(e){
   if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -1410,7 +1467,7 @@ navEl.addEventListener('keydown', function(e){
   if (n < 0) n = tabs.length - 1;
   if (n >= tabs.length) n = 0;
   tabs[n].focus();
-  select(tabs[n].getAttribute('data-level'));
+  select(tabs[n].getAttribute('data-level'), 'push');
 });
 
 window.addEventListener('resize', movePill);
