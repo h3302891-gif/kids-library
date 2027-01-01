@@ -1292,14 +1292,10 @@ function levelsOf(b){
   if (Object.prototype.toString.call(lv) === '[object Array]') return lv.slice();
   return lv ? [lv] : [];
 }
-function isShared(b){
-  var ls = levelsOf(b);
-  return ls.length > 1 || ls.indexOf(SHARED_ID) !== -1;
-}
 function booksOf(id){
   return LIB.books.filter(function(b){
     var ls = levelsOf(b);
-    if (id === SHARED_ID) return isShared(b);
+    if (id === SHARED_ID) return ls.length > 1;
     return ls.length === 1 && ls[0] === id;
   });
 }
@@ -1332,7 +1328,7 @@ function makeCard(b, i){
 
   var badge = el.querySelector('.badge');
   if (b.sample) badge.textContent = 'عيّنة';
-  else if (isShared(b)) badge.textContent = 'مشترك';
+  else if (levelsOf(b).length > 1) badge.textContent = 'مشترك';
   else badge.remove();
 
   el.querySelector('h3').textContent = b.title || '';
@@ -1493,9 +1489,11 @@ render();
 </script>
 <style>
 .fb-scroll{ position:absolute; inset:0; overflow-y:auto; overflow-x:hidden;
-  -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:12px 12px 0; }
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain; padding:12px 0 0;
+  scrollbar-width:none; -ms-overflow-style:none; }
+.fb-scroll::-webkit-scrollbar{ width:0; height:0; display:none; }
 .fb-scroll .pg{ position:relative; width:100%; max-width:620px; margin:0 auto 12px;
-  background:#fff; border-radius:10px; overflow:hidden; box-shadow:0 6px 18px rgba(74,44,0,.16); }
+  background:#fff; border-radius:0; overflow:hidden; }
 .fb-scroll .pg > .page{ position:absolute; top:0; left:0; transform-origin:top left;
   box-shadow:none; border-radius:0; }
 .fb-scroll .pg:last-child{ margin-bottom:20px; }
@@ -1567,7 +1565,7 @@ function build(bk){
 }
 
 function layout(){
-  var w=scrollEl.clientWidth-24;
+  var w=scrollEl.clientWidth;
   if(w<=0) return;
   for(var i=0;i<pgEls.length;i++){
     var pg=pgEls[i], page=pg.firstElementChild;
