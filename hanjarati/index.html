@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حنجرتي | تعليق صوتي عربي حتى ١٠٠٠ كلمة</title>
+<meta name="description" content="اكتب أو الصق حتى ١٠٠٠ كلمة واستمع لها بصوت أنثوي عربي">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#07111f;color:#fff}
+.wrap{max-width:780px;margin:0 auto;padding:18px}
+.logo{font-size:38px;font-weight:900;text-align:center;margin:14px 0 4px}
+.logo span{color:#22d3ee}
+.sub{text-align:center;color:#cbd5e1;margin:0 0 18px;line-height:1.9}
+.card{background:#0b1b2e;border:1px solid #1e3a5f;border-radius:20px;padding:18px;margin:16px 0}
+textarea{width:100%;min-height:260px;background:#07111f;color:#fff;border:1px solid #294766;border-radius:14px;padding:14px;font-size:19px;line-height:1.9;font-family:inherit;resize:vertical}
+label{display:block;color:#bae6fd;font-weight:700;margin:14px 0 6px}
+select{width:100%;padding:13px;border-radius:12px;background:#07111f;color:#fff;border:1px solid #294766;font-size:16px;font-family:inherit}
+input[type=range]{width:100%}
+button{border:0;border-radius:14px;padding:15px 18px;font-size:17px;font-weight:800;cursor:pointer;background:#164e63;color:#fff;font-family:inherit;margin:5px 0}
+button:active{opacity:.75}
+button:disabled{opacity:.45}
+.primary{display:block;width:100%;background:#0891b2;font-size:23px;padding:19px;margin:16px 0 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1}
+#status{background:#07111f;border:1px solid #294766;border-radius:12px;padding:12px;text-align:center;color:#a5f3fc;line-height:1.8;margin-top:12px}
+.count{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#bae6fd;font-weight:700;margin-top:10px}
+.bar{height:10px;background:#07111f;border:1px solid #294766;border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:#22d3ee;transition:width .2s}
+.bar.over i{background:#f87171}
+.tpl{display:block;width:100%;text-align:right;background:#12304f}
+small{color:#94a3b8;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="logo">حنجر<span>تي</span> 🎙️</div>
+<p class="sub">الصق حتى <b>١٠٠٠ كلمة</b> واستمع لها بصوت أنثوي عربي<br>النص الطويل بيتقسم ويتقرأ حتة حتة لحد ما يخلص</p>
+
+<div class="card">
+<label for="text">النص (حتى ١٠٠٠ كلمة)</label>
+<textarea id="text" placeholder="الصق النص هنا...">أهلًا بكم في حنجرتي. الصق أي نص عربي طويل هنا، حتى ألف كلمة كاملة، ثم اضغط زر تشغيل الصوت، وسيقرأه لك صوت أنثوي عربي من أوله لآخره.</textarea>
+<div class="count"><span id="words">٠ / ١٠٠٠ كلمة</span><span id="mins"></span></div>
+<div class="bar" id="bar"><i></i></div>
+<div id="status">جاهز — اضغط تشغيل الصوت</div>
+
+<button class="primary" id="playBtn" type="button">▶ تشغيل الصوت</button>
+<div class="row">
+<button id="pauseBtn" type="button">⏸ إيقاف مؤقت</button>
+<button id="resumeBtn" type="button">▶ استكمال</button>
+<button id="stopBtn" type="button">⏹ إيقاف</button>
+</div>
+<div class="row">
+<button id="pasteBtn" type="button">📋 لصق من الحافظة</button>
+<button id="clearBtn" type="button">🗑 مسح</button>
+<button id="saveBtn" type="button">⬇ تنزيل النص</button>
+</div>
+
+<label for="voice">الصوت الأنثوي</label>
+<select id="voice">
+<option value="online" selected>صوت أنثوي عربي أونلاين (محتاج نت)</option>
+<option value="device">صوت أنثوي عربي من جهازك</option>
+</select>
+
+<label for="style">أسلوب الأداء</label>
+<select id="style">
+<option value="0.92" selected>هادئ وناعم</option>
+<option value="1">طبيعي</option>
+<option value="1.08">إعلاني حماسي</option>
+<option value="0.85">وثائقي</option>
+<option value="0.97">إخباري</option>
+<option value="1.12">مرح</option>
+</select>
+
+<label for="rate">السرعة</label>
+<input id="rate" type="range" min="0.6" max="1.6" step="0.05" value="1">
+</div>
+
+<div class="card">
+<h3 style="margin-top:0">قوالب جاهزة</h3>
+<button class="tpl" id="shopBtn" type="button">🎬 إعلان لمحلك</button>
+<button class="tpl" id="weddingBtn" type="button">💍 دعوة فرح</button>
+<button class="tpl" id="storyBtn" type="button">📖 نص طويل تجريبي</button>
+<p><small>القالب يتحط في خانة النص، عدّله بنفسك ثم اضغط تشغيل. الأصوات الأنثوية الثلاثة المميزة (سلمى مصر، ليلى لبنان، أماني سوريا) موجودة في تطبيق الأندرويد، ونسخة الويب دي بتقرأ بصوت أنثوي عربي واحد أونلاين.</small></p>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var MAX_WORDS=1000;
+var statusEl=$("status");
+function setStatus(t){statusEl.textContent=t;}
+function toAr(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d];});}
+function wordCount(t){var m=t.trim().match(/\S+/g);return m?m.length:0;}
+
+function updateCount(){
+  var n=wordCount($("text").value);
+  $("words").textContent=toAr(n)+" / ١٠٠٠ كلمة";
+  $("mins").textContent=n?("المدة التقريبية: "+toAr(Math.max(1,Math.round(n/130)))+" دقيقة"):"";
+  var bar=$("bar");
+  bar.firstElementChild.style.width=Math.min(100,n/MAX_WORDS*100)+"%";
+  bar.className="bar"+(n>MAX_WORDS?" over":"");
+  if(n>MAX_WORDS)setStatus("النص "+toAr(n)+" كلمة، والحد ١٠٠٠ كلمة. قلّله شوية عشان يشتغل.");
+}
+$("text").addEventListener("input",updateCount);
+updateCount();
+
+// تقسيم النص الطويل لحتت صغيرة على حدود الجمل، كل حتة أقل من ١٧٠ حرف
+function chunks(text){
+  var clean=text.replace(/\s+/g," ").trim();
+  var parts=clean.match(/[^.!؟?،؛:\n]+[.!؟?،؛:]?/g)||[clean];
+  var out=[],cur="";
+  function push(s){if(s.trim())out.push(s.trim());}
+  parts.forEach(function(p){
+    p=p.trim();if(!p)return;
+    while(p.length>170){
+      var cut=p.lastIndexOf(" ",170);
+      if(cut<60)cut=170;
+      if(cur){push(cur);cur="";}
+      push(p.slice(0,cut));p=p.slice(cut).trim();
+    }
+    if((cur+" "+p).length>170){push(cur);cur=p;}
+    else cur=cur?cur+" "+p:p;
+  });
+  push(cur);
+  return out.length?out:[clean];
+}
+
+var audio=new Audio();
+audio.preload="auto";
+var queue=[],idx=0,playing=false,retried=false;
+
+function ttsUrl(piece){
+  return "https://translate.google.com/translate_tts?ie=UTF-8&tl=ar&client=tw-ob&q="+encodeURIComponent(piece);
+}
+function speed(){return parseFloat($("style").value)*parseFloat($("rate").value);}
+
+function playPiece(i){
+  if(!playing)return;
+  if(i>=queue.length){playing=false;setStatus("انتهى التشغيل ✅ اتقرأ النص كله");return;}
+  idx=i;retried=false;
+  setStatus("جاري القراءة... حتة "+toAr(i+1)+" من "+toAr(queue.length));
+  audio.src=ttsUrl(queue[i]);
+  audio.playbackRate=speed();
+  var p=audio.play();
+  if(p&&p.catch)p.catch(function(){onAudioError();});
+  // تجهيز الحتة اللي بعدها
+  if(i+1<queue.length){var pre=new Audio();pre.preload="auto";pre.src=ttsUrl(queue[i+1]);}
+}
+function onAudioError(){
+  if(!playing)return;
+  if(!retried){retried=true;setTimeout(function(){if(playing)playPiece(idx);},800);return;}
+  playing=false;
+  setStatus("تعذر الصوت الأونلاين. اتأكد من النت، أو اختر «صوت أنثوي عربي من جهازك» وجرب تاني.");
+}
+audio.addEventListener("ended",function(){if(playing)playPiece(idx+1);});
+audio.addEventListener("error",onAudioError);
+
+// صوت الجهاز: اختيار صوت عربي أنثوي لو موجود
+var synth=("speechSynthesis" in window)?window.speechSynthesis:null;
+function deviceFemaleVoice(){
+  if(!synth)return null;
+  var vs=[];try{vs=synth.getVoices()||[];}catch(e){}
+  var ar=vs.filter(function(v){return (v.lang||"").toLowerCase().indexOf("ar")===0;});
+  var female=ar.filter(function(v){return /female|salma|layla|amany|hala|zeina|woman|أنثى|سلمى|ليلى/i.test(v.name);});
+  return female[0]||ar[0]||null;
+}
+if(synth){try{synth.getVoices();}catch(e){}}
+
+function speakDevice(pieces){
+  if(!synth){setStatus("المتصفح ده لا يدعم صوت الجهاز. اختر الصوت الأونلاين.");return;}
+  try{synth.cancel();}catch(e){}
+  var voice=deviceFemaleVoice();
+  var done=0;
+  playing=true;
+  setStatus("جاري القراءة بصوت جهازك..."+(voice?" ("+voice.name+")":""));
+  pieces.forEach(function(piece,i){
+    var u=new SpeechSynthesisUtterance(piece);
+    u.lang="ar-EG";if(voice)u.voice=voice;
+    u.rate=speed();u.pitch=1.1;
+    u.onstart=function(){setStatus("جاري القراءة... حتة "+toAr(i+1)+" من "+toAr(pieces.length));};
+    u.onend=function(){done++;if(done>=pieces.length){playing=false;setStatus("انتهى التشغيل ✅ اتقرأ النص كله");}};
+    u.onerror=function(ev){if(ev&&ev.error==="canceled")return;playing=false;setStatus("تعذر صوت الجهاز. جرّب الصوت الأونلاين.");};
+    synth.speak(u);
+  });
+}
+
+function stopAll(){
+  playing=false;
+  try{audio.pause();audio.removeAttribute("src");audio.load();}catch(e){}
+  if(synth){try{synth.cancel();}catch(e){}}
+}
+
+$("playBtn").addEventListener("click",function(){
+  var text=$("text").value.trim();
+  if(!text){setStatus("الصق النص الأول");$("text").focus();return;}
+  var n=wordCount(text);
+  if(n>MAX_WORDS){setStatus("النص "+toAr(n)+" كلمة، والحد ١٠٠٠ كلمة. قلّله شوية عشان يشتغل.");return;}
+  stopAll();
+  queue=chunks(text);
+  if($("voice").value==="device"){speakDevice(queue);return;}
+  playing=true;
+  playPiece(0);
+});
+$("pauseBtn").addEventListener("click",function(){
+  if($("voice").value==="device"&&synth){synth.pause();}
+  else{try{audio.pause();}catch(e){}}
+  setStatus("متوقف مؤقتًا");
+});
+$("resumeBtn").addEventListener("click",function(){
+  if($("voice").value==="device"&&synth){synth.resume();}
+  else{var p=audio.play();if(p&&p.catch)p.catch(function(){});}
+  setStatus("جاري القراءة...");
+});
+$("stopBtn").addEventListener("click",function(){stopAll();setStatus("تم الإيقاف");});
+$("clearBtn").addEventListener("click",function(){$("text").value="";updateCount();$("text").focus();});
+$("pasteBtn").addEventListener("click",function(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){
+      if(t){$("text").value=t;updateCount();setStatus("اتلصق النص، اضغط تشغيل الصوت");}
+      else setStatus("الحافظة فاضية");
+    }).catch(function(){setStatus("المتصفح منع اللصق التلقائي، الصق بنفسك في الخانة");$("text").focus();});
+  }else{setStatus("الصق بنفسك في الخانة");$("text").focus();}
+});
+$("saveBtn").addEventListener("click",function(){
+  var blob=new Blob([$("text").value],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="hanjarati.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+function setText(t,msg){$("text").value=t;updateCount();setStatus(msg);window.scrollTo(0,0);}
+$("shopBtn").addEventListener("click",function(){
+  setText("خبر سار من محل النور! خصم خمسين في المية لفترة محدودة على كل المنتجات. لا تفوتوا الفرصة، وزورونا اليوم قبل نفاد الكمية. للتواصل اتصلوا بنا في أي وقت.","عدّل اسم المحل والعرض، ثم اضغط تشغيل الصوت");
+});
+$("weddingBtn").addEventListener("click",function(){
+  setText("بكل الحب والفرح، ندعوكم لحضور حفل زفاف أحمد وسارة، وذلك يوم الجمعة القادم في قاعة النور الكبرى. حضوركم يزيد فرحتنا ويكمل سعادتنا، فلا تتأخروا عنا.","عدّل الأسماء والموعد والمكان، ثم اضغط تشغيل الصوت");
+});
+$("storyBtn").addEventListener("click",function(){
+  var s="في قرية صغيرة على ضفاف النيل، كانت تعيش فتاة تحب الحكايات. كل مساء تجلس تحت شجرة التوت الكبيرة وتقرأ لأطفال الحي قصة جديدة. ";
+  setText(s.repeat(12).trim(),"ده نص طويل تجريبي، اضغط تشغيل واسمعه بيتقرأ للآخر");
+});
+})();
+</script>
+</body>
+</html>
